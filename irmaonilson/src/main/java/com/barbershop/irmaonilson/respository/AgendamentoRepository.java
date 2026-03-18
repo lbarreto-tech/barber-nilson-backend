@@ -19,5 +19,8 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
             LocalTime horario
     );
 
+    // Busca todos agendamentos de um barbeiro numa data (para calcular disponibilidade)
+    List<Agendamento> findByBarbeiroIdAndData(Long barbeiroId, LocalDate data);
+
     void deleteByDataBefore(LocalDate data);
 }

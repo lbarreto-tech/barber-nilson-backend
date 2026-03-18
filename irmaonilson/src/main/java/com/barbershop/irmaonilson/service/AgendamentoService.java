@@ -13,7 +13,10 @@ import com.barbershop.irmaonilson.respository.ServicoRepository;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -98,4 +101,32 @@ public class AgendamentoService {
         // DELETE físico
         repository.deleteById(id);
     }
+
+    // Retorna os horários DISPONÍVEIS para um barbeiro numa data específica
+    public List<LocalTime> listarHorariosDisponiveis(Long barbeiroId, LocalDate data) {
+
+        // Busca os horários já ocupados para esse barbeiro nessa data
+        List<Agendamento> agendamentos = repository.findByBarbeiroIdAndData(barbeiroId, data);
+
+        List<LocalTime> ocupados = new ArrayList<>();
+        for (Agendamento ag : agendamentos) {
+            ocupados.add(ag.getHorario());
+        }
+
+        // Gera todos os slots das 08:00 às 19:00 de 30 em 30 minutos
+        List<LocalTime> disponiveis = new ArrayList<>();
+        LocalTime inicio = LocalTime.of(8, 0);
+        LocalTime fim = LocalTime.of(19, 0);
+
+        LocalTime slot = inicio;
+        while (!slot.isAfter(fim)) {
+            if (!ocupados.contains(slot)) {
+                disponiveis.add(slot);
+            }
+            slot = slot.plusMinutes(30);
+        }
+
+        return disponiveis;
+    }
+
 }
